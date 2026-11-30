@@ -24,19 +24,3 @@ xampp/htdocs/
 ---
 
 ### Frontend (Angular)
-
-1. Colocar la carpeta `HT-Cactus-Museum` dentro de la carpeta `xampp`, al mismo nivel que `htdocs`.
-
-Ejemplo:
-
-xampp/
-├── htdocs/
-├── HT-Cactus-Museum/
-
-2. Abrir una terminal dentro de la carpeta `HT-Cactus-Museum`.
-
-3. Ejecutar los siguientes comandos:
-
-```bash
-npm i
-ng serve
