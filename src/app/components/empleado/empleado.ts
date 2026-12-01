@@ -58,6 +58,54 @@ export class Empleado implements OnInit {
   mensajeFidelidadEstado: { tipo: 'exito' | 'error', texto: string } | null = null;
   verCategorias: boolean = false;
   catEditando: any = null;
+  visorImagenOrden: { url: string; titulo: string; subtitulo?: string } | null = null;
+
+  getImagenItemOrden(item: any): string {
+    if (!item) return '/assets/images/museo/logo-cafe.png';
+
+    const estilo = (item.estilo_seleccionado || item.estiloSeleccionado || '').trim().toLowerCase();
+    const variantes = item.producto?.variantes;
+    if (estilo && estilo !== 'estándar' && estilo !== 'estandar' && estilo !== 'principal' && Array.isArray(variantes)) {
+      const varMatch = variantes.find((v: any) =>
+        (v.nombre_variante || v.nombreVariante || '').trim().toLowerCase() === estilo
+      );
+      const rutaVar = varMatch?.ruta_imagen || varMatch?.rutaImagen;
+      if (rutaVar) {
+        return this.getRutaImagen(rutaVar, 'var');
+      }
+    }
+
+    const img = item.imagen_url || item.imagenUrl || item.producto?.imagen_url || this.getFotoPortada(item.producto);
+    if (!img) return '/assets/images/museo/logo-cafe.png';
+
+    const tipo = item.tipo_producto || item.tipoProducto || item.producto?.tipo_producto || item.producto?.tipo || 'cactus';
+    return this.getRutaImagen(img, tipo);
+  }
+
+  ampliarImagenOrden(url: string, titulo: string, subtitulo: string = '', event?: Event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.visorImagenOrden = { url, titulo, subtitulo };
+    this.cdr.detectChanges();
+  }
+
+  cerrarVisorImagenOrden(event?: Event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.visorImagenOrden = null;
+    this.cdr.detectChanges();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapePress() {
+    if (this.visorImagenOrden) {
+      this.cerrarVisorImagenOrden();
+    }
+  }
 
   ofuscarEmail(email: string): string {
     if (!email) return '•••@•••';
