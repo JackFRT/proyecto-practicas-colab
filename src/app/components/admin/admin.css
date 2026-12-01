@@ -912,6 +912,18 @@
     color: #1e2d23;
 }
 
+.admin-dashboard-shell.light-mode .role-filter-pills {
+    background: #ece5d8;
+    border-color: #d4c8b4;
+}
+.admin-dashboard-shell.light-mode .role-filter-pills button {
+    color: #4a3f35;
+}
+.admin-dashboard-shell.light-mode .role-filter-pills button.active {
+    background: #2b3a2f;
+    color: #ffffff;
+}
+
 /* RESPONSIVO */
 @media (max-width: 1100px) {
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -921,11 +933,16 @@
 
 @media (max-width: 820px) {
     .admin-dashboard-shell { padding: 10px 12px 24px 12px; }
+    .admin-topbar { padding: 10px 12px; gap: 10px; }
+    .topbar-right { width: 100%; justify-content: flex-start; gap: 6px; }
     .admin-body { flex-direction: column; }
     .admin-sidebar { width: 100%; position: static; box-sizing: border-box; }
-    .sidebar-menu { flex-direction: row; overflow-x: auto; }
-    .sidebar-menu button { white-space: nowrap; }
+    .sidebar-menu { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+    .sidebar-menu button { white-space: nowrap; flex-shrink: 0; }
     .sidebar-quick-links { display: none; }
+    .toolbar-controls { width: 100%; }
+    .role-filter-pills { max-width: 100%; overflow-x: auto; }
+    .compact-search { flex: 1 1 100%; min-width: 0; }
     .status-row { grid-template-columns: 135px 1fr 65px; font-size: 0.73rem; }
     .hide-sm { display: none; }
 }
@@ -933,5 +950,11 @@
 @media (max-width: 520px) {
     .kpi-row { grid-template-columns: 1fr; }
     .period-summary-bar { grid-template-columns: 1fr; }
+    .topbar-right button { flex: 1 1 auto; justify-content: center; }
+    .toolbar-controls select,
+    .toolbar-controls .btn-discreet-pdf,
+    .toolbar-controls .btn-discreet-excel { flex: 1 1 auto; justify-content: center; }
+    .modal-clean-actions { flex-direction: column-reverse; }
+    .modal-clean-actions button { width: 100%; justify-content: center; padding: 9px 14px; }
     .hide-xs { display: none; }
 }

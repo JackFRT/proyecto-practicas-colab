@@ -38,7 +38,7 @@ public class LimpiezaAutomaticaService {
     private final UsuarioRepository usuarioRepository;
 
     private static final List<String> SUBCARPETAS_IMAGENES = Arrays.asList(
-            "cactus", "cafe", "recuerdo", "var", "news", "comprobantes"
+            "cactus", "cafe", "recuerdo", "productos", "producto", "var", "news", "comprobantes"
     );
 
     public LimpiezaAutomaticaService(

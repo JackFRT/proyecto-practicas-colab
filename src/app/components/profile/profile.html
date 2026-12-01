@@ -100,7 +100,7 @@
                     <section class="fade-in">
                         <h2 class="section-title"><i class="fas fa-cog"></i> Configuración de Cuenta</h2>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; align-items: start;">
+                        <div class="config-cards-grid">
                             <!-- TARJETA 1: DATOS PERSONALES Y CORREO DE RECUPERACIÓN -->
                             <div class="glass-card" style="padding: 24px;">
                                 <h3 style="margin: 0 0 6px 0; color: #A3B18A; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
@@ -172,7 +172,7 @@
 
                                 <div class="form-group">
                                     <label>Correo donde recibirás el código</label>
-                                    <div style="display: flex; gap: 8px;">
+                                    <div class="code-request-row">
                                         <input type="email" class="glass-input" [(ngModel)]="correoParaCodigo" placeholder="Tu correo registrado o de recuperación">
                                         <button type="button" class="btn-glass-outline" (click)="solicitarCodigoCambioPassword()" [disabled]="enviandoCodigo">
                                             <i class="fas fa-paper-plane"></i>

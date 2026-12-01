@@ -52,7 +52,7 @@ export class AppComponent implements OnInit, OnDestroy {
       if (this.mokaSilenciada) return;
 
       this.mensajeMoka = evento.texto;
-      this.imagenMoka = '/assets/images/barista/' + evento.imagen;
+      this.imagenMoka = '/assets/images/barista/' + (evento.imagen || 'barista_saludando.webp').replace(/\.png$/i, '.webp');
       this.colorBurbujaMoka = '#ffffff';
       this.cdr.detectChanges();
 

@@ -32,7 +32,7 @@ export class Ruleta implements OnInit {
   ];
 
   mokaMensaje: string = 'Cargando ruleta...';
-  mokaImagen: string = 'barista_saludando.png';
+  mokaImagen: string = 'barista_saludando.webp';
   mokaColor: string = 'rgba(255, 255, 255, 0.1)';
   resultadoTexto: string = 'ESPERANDO...';
   resultadoColor: string = 'gray';
@@ -91,21 +91,21 @@ export class Ruleta implements OnInit {
 
   actualizarEstadoInicialUI(diasRestantes: number) {
     if (this.userRole === 'empleado') {
-      this.setMoka('Modo Visualización: Comprueba que los premios y colores de la ruleta se vean bien.', 'barista_saludando.png', 'rgba(255, 224, 102, 0.15)');
+      this.setMoka('Modo Visualización: Comprueba que los premios y colores de la ruleta se vean bien.', 'barista_presumida.webp', 'rgba(255, 224, 102, 0.15)');
       this.resultadoTexto = 'MODO VISTA';
       this.resultadoColor = '#FFE066';
     } else if (this.userRole === 'admin') {
-      this.setMoka('¡Modo Administrador! Tienes libertad total para girar la ruleta y probar los premios.', 'barista_saludando.png', 'rgba(163, 177, 138, 0.2)');
+      this.setMoka('¡Modo Administrador! Tienes libertad total para girar la ruleta y probar los premios.', 'barista_presumida.webp', 'rgba(163, 177, 138, 0.2)');
       this.resultadoTexto = '¡GIRO LIBRE!';
       this.resultadoColor = '#FFE066';
     } else if (this.haGirado) {
       const extraMsg = diasRestantes > 0 ? ` Vuelve en ${diasRestantes} día(s) o registra una visita en tienda.` : ' ¡Registra una visita presencial para ganar giros extra!';
-      this.setMoka('Ya usaste tu giro disponible.' + extraMsg, 'barista_incomoda.png', 'rgba(255, 107, 107, 0.15)');
+      this.setMoka('Ya usaste tu giro disponible.' + extraMsg, 'barista_incomoda.webp', 'rgba(255, 107, 107, 0.15)');
       this.resultadoTexto = 'SIN GIROS';
       this.resultadoColor = 'gray';
     } else {
       const nombre = this.usuarioActual.nombre ? this.usuarioActual.nombre.split(' ')[0] : 'Cliente';
-      this.setMoka(`¡Hola, ${nombre}! Haz clic en la rueda para probar tu suerte.`, 'barista_saludando.png', 'rgba(163, 177, 138, 0.15)');
+      this.setMoka(`¡Hola, ${nombre}! Haz clic en la rueda para probar tu suerte.`, 'barista_saludando.webp', 'rgba(163, 177, 138, 0.15)');
       this.resultadoTexto = '¡A GIRAR!';
       this.resultadoColor = '#FFE066';
     }
@@ -168,20 +168,20 @@ export class Ruleta implements OnInit {
 
   girar() {
     if (this.userRole === 'empleado') {
-      this.setMoka('¡Oye! Tú trabajas aquí, la ruleta está restringida para cuentas de empleados.', 'barista_en_alerta.png', 'rgba(255, 107, 107, 0.2)');
+      this.setMoka('¡Oye! Tú trabajas aquí, la ruleta está restringida para cuentas de empleados.', 'barista_en_alerta.webp', 'rgba(255, 107, 107, 0.2)');
       this.cdr.detectChanges();
       return;
     }
 
     if (this.isGirando) return;
     if (this.haGirado && this.userRole !== 'admin') {
-      this.setMoka('Ya giraste esta semana. ¡Visítanos en la cafetería para ganar giros extra!', 'barista_incomoda.png', 'rgba(255, 107, 107, 0.2)');
+      this.setMoka('Ya giraste esta semana. ¡Visítanos en la cafetería para ganar giros extra!', 'barista_incomoda.webp', 'rgba(255, 107, 107, 0.2)');
       this.cdr.detectChanges();
       return;
     }
 
     this.isGirando = true;
-    this.setMoka('¡Validando con los dioses del café y el cactus...!', 'barista_asustada.png', 'rgba(214, 90, 49, 0.2)');
+    this.setMoka('¡Validando con los dioses del café y el cactus...!', 'barista_asustada.webp', 'rgba(214, 90, 49, 0.2)');
     this.resultadoTexto = '¡GIRANDO...!';
     this.resultadoColor = '#D65A31';
     this.cdr.detectChanges();
@@ -214,7 +214,7 @@ export class Ruleta implements OnInit {
       error: (err) => {
         this.isGirando = false;
         const msg = err.error?.mensaje || (typeof err.error === 'string' ? err.error : 'No se pudo realizar el giro.');
-        this.setMoka(msg, 'barista_sad.png', 'rgba(255, 107, 107, 0.2)');
+        this.setMoka(msg, 'barista_sad.webp', 'rgba(255, 107, 107, 0.2)');
         this.resultadoTexto = 'DETENIDO';
         this.cdr.detectChanges();
       }
@@ -232,14 +232,14 @@ export class Ruleta implements OnInit {
 
     if (descuento <= 0) {
       this.resultadoColor = 'gray';
-      this.setMoka('¡Casi! No hubo premio esta vez, pero en tu próxima visita tendrás otra oportunidad.', 'barista_sad.png', 'rgba(255, 255, 255, 0.1)');
+      this.setMoka('¡Casi! No hubo premio esta vez, pero en tu próxima visita tendrás otra oportunidad.', 'barista_sad.webp', 'rgba(255, 255, 255, 0.1)');
     } else {
       this.resultadoColor = '#A3B18A';
       if (descuento >= 20) {
         this.resultadoColor = '#FFE066';
-        this.setMoka(`¡INCREÍBLE! Ganaste ${descuento}% de descuento. Tu cupón es: ${codigoCupon} (guardado en tu Perfil).`, 'barista_emocionada.png', 'rgba(255, 224, 102, 0.2)');
+        this.setMoka(`¡INCREÍBLE! Ganaste ${descuento}% de descuento. Tu cupón es: ${codigoCupon} (guardado en tu Perfil).`, 'barista_enamorada.webp', 'rgba(255, 224, 102, 0.2)');
       } else {
-        this.setMoka(`¡Felicidades! Ganaste un ${descuento}% de descuento. Tu cupón es: ${codigoCupon} (guardado en tu Perfil).`, 'barista_feliz.png', 'rgba(163, 177, 138, 0.2)');
+        this.setMoka(`¡Felicidades! Ganaste un ${descuento}% de descuento. Tu cupón es: ${codigoCupon} (guardado en tu Perfil).`, 'barista_emocionada.webp', 'rgba(163, 177, 138, 0.2)');
       }
     }
     this.cdr.detectChanges();
@@ -247,7 +247,7 @@ export class Ruleta implements OnInit {
 
   setMoka(msj: string, img: string, color: string) {
     this.mokaMensaje = msj;
-    this.mokaImagen = img;
+    this.mokaImagen = (img || 'barista_saludando.webp').replace(/\.png$/i, '.webp');
     this.mokaColor = color;
   }
 

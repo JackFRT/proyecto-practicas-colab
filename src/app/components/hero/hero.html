@@ -7,7 +7,7 @@
     <div id="mask-container" class="w-full h-full"
          [class.mask-disabled]="isLoggedIn || maskCompletado"
          [ngClass]="themeService.isDarkMode() ? 'bg-[#050505]' : 'bg-[#f8f5ee]'">
-      <img src="/assets/images/museo/imagen-presentacion.png"
+      <img src="/assets/images/museo/imagen-presentacion.webp"
            class="w-full h-full object-cover transition-opacity duration-500"
            [ngClass]="themeService.isDarkMode() ? 'opacity-80' : 'opacity-90 brightness-105'"
            alt="Fondo Museo Café Ayacuchano" />
@@ -26,11 +26,11 @@
   <!-- Barra de Navegación Superior Centrada con Botón Hamburguesa Responsivo (Sin cortarse al ocultar) -->
   @if (!cartService.modalAbierto && !mapaActivo) {
     <!-- Controles Flotantes Izquierdos Fijos (Botón Hamburguesa + Carrito Móvil) -->
-    <div class="fixed top-3.5 left-4 sm:top-4 sm:left-6 z-[920] flex items-center gap-2 transition-opacity duration-500"
+    <div class="fixed top-3.5 left-3 sm:top-4 sm:left-6 z-[920] flex items-center gap-1.5 sm:gap-2 transition-opacity duration-500"
          [ngClass]="(isLoggedIn || maskCompletado) ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'">
       <button type="button"
               (click)="toggleBarraNav()"
-              class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/75 backdrop-blur-xl border border-white/20 text-[#d1b88e] hover:bg-[#d1b88e] hover:text-black hover:border-[#d1b88e] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center text-base cursor-pointer shadow-lg"
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/75 backdrop-blur-xl border border-white/20 text-[#d1b88e] hover:bg-[#d1b88e] hover:text-black hover:border-[#d1b88e] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center text-base cursor-pointer shadow-lg shrink-0"
               [title]="(menuMovilAbierto || barraNavAbierta) ? 'Ocultar o alternar menú' : 'Mostrar menú'">
         <i class="fas transition-transform duration-300"
            [ngClass]="menuMovilAbierto ? 'fa-times rotate-90' : 'fa-bars'"></i>
@@ -38,7 +38,7 @@
 
       <button type="button"
               (click)="abrirCarrito($event)"
-              class="lg:hidden h-10 px-3.5 rounded-full bg-[#d1b88e] hover:bg-white text-[#1a1410] border-none font-black text-xs tracking-[1px] flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer">
+              class="lg:hidden h-10 px-3 rounded-full bg-[#d1b88e] hover:bg-white text-[#1a1410] border-none font-black text-[11px] sm:text-xs tracking-[0.5px] flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0">
         <i class="fas fa-shopping-bag"></i>
         <span>({{ cartService.getTotalPlantas() }})</span>
       </button>
@@ -51,10 +51,10 @@
            (barraNavAbierta || menuMovilAbierto) ? 'bg-black/70 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.45)] pointer-events-auto' : 'bg-transparent pointer-events-none'
          ]">
 
-      <!-- Logo Móvil Centrado -->
+      <!-- Logo Móvil Centrado (visible desde 390px para no chocar con los botones laterales en pantallas muy angostas) -->
       @if (barraNavAbierta) {
-        <div class="lg:hidden flex items-center justify-center pointer-events-auto cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
-          <img src="/assets/images/museo/logo-cafe.png" class="w-10 h-10 object-cover rounded-full border border-[#d1b88e]/60 shadow-md" alt="Museo"/>
+        <div class="hidden min-[390px]:flex lg:hidden items-center justify-center pointer-events-auto cursor-pointer ml-8 sm:ml-0" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+          <img src="/assets/images/museo/logo-cafe.png" class="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-full border border-[#d1b88e]/60 shadow-md" alt="Museo"/>
         </div>
       }
 
@@ -163,12 +163,12 @@
       "MÁS QUE UN CAFÉ..."
     </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-4 pointer-events-auto">
-      <button type="button" (click)="irAlCatalogo($event)" class="bg-[#d1b88e] text-black hover:bg-white hover:scale-105 transition-all duration-300 rounded-full px-7 sm:px-9 py-4 flex items-center justify-center text-xs sm:text-sm font-black tracking-[2px] shadow-[0_15px_35px_rgba(0,0,0,0.5)] cursor-pointer border-none">
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pointer-events-auto w-full max-w-[270px] sm:max-w-none">
+      <button type="button" (click)="irAlCatalogo($event)" class="w-full sm:w-auto bg-[#d1b88e] text-black hover:bg-white hover:scale-105 transition-all duration-300 rounded-full px-6 sm:px-9 py-3.5 sm:py-4 flex items-center justify-center text-xs sm:text-sm font-black tracking-[2px] shadow-[0_15px_35px_rgba(0,0,0,0.5)] cursor-pointer border-none whitespace-nowrap">
         <i class="fas fa-mug-hot mr-2.5 text-base"></i> EXPLORAR CARTA
       </button>
 
-      <button type="button" (click)="toggleMapa()" class="bg-black/40 backdrop-blur-xl border border-white/30 text-white hover:bg-[#d1b88e] hover:text-black hover:border-[#d1b88e] hover:scale-105 transition-all duration-300 rounded-full px-7 sm:px-9 py-4 flex items-center justify-center text-xs sm:text-sm font-black tracking-[2px] shadow-[0_15px_35px_rgba(0,0,0,0.5)] cursor-pointer">
+      <button type="button" (click)="toggleMapa()" class="w-full sm:w-auto bg-black/45 backdrop-blur-xl border border-white/30 text-white hover:bg-[#d1b88e] hover:text-black hover:border-[#d1b88e] hover:scale-105 transition-all duration-300 rounded-full px-6 sm:px-9 py-3.5 sm:py-4 flex items-center justify-center text-xs sm:text-sm font-black tracking-[2px] shadow-[0_15px_35px_rgba(0,0,0,0.5)] cursor-pointer whitespace-nowrap">
         <i class="fas fa-map-marker-alt mr-2.5 text-base"></i> ENCUÉNTRANOS
       </button>
     </div>

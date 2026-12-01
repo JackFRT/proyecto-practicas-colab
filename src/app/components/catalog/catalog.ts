@@ -21,12 +21,13 @@ export class Catalog implements OnInit {
   router = inject(Router);
 
   todosCafe: any[] = [];
+  todosProductos: any[] = [];
   todosCactus: any[] = [];
   todosSouvenirs: any[] = [];
   categorias: any[] = [];
   cuponesDisponibles: any[] = [];
 
-  tipoActual: 'cafe' | 'cactus' | 'recuerdo' = 'cafe';
+  tipoActual: 'cafe' | 'productos' | 'cactus' | 'recuerdo' = 'cafe';
   categoriaSeleccionada: string = 'todos';
   paginaActual: number = 1;
   itemsPorPagina: number = 4;
@@ -198,12 +199,15 @@ export class Catalog implements OnInit {
     this.http.get<any>('http://localhost:8080/api/publico/inicio').subscribe({
       next: (data) => {
         this.todosCafe = data.cafeteria || data.cafe || [];
+        this.todosProductos = data.productos || data.destacados || [];
         this.todosCactus = data.cactus || [];
         this.todosSouvenirs = data.souvenirs || data.recuerdos || [];
         this.categorias = data.categorias || [];
 
         if (this.todosCafe.length > 0) {
           this.tipoActual = 'cafe';
+        } else if (this.todosProductos.length > 0) {
+          this.tipoActual = 'productos';
         } else if (this.todosCactus.length > 0) {
           this.tipoActual = 'cactus';
         } else if (this.todosSouvenirs.length > 0) {
@@ -256,7 +260,7 @@ export class Catalog implements OnInit {
     }, 3500);
   }
 
-  cambiarTipo(nuevoTipo: 'cafe' | 'cactus' | 'recuerdo') {
+  cambiarTipo(nuevoTipo: 'cafe' | 'productos' | 'cactus' | 'recuerdo') {
     this.tipoActual = nuevoTipo;
     this.categoriaSeleccionada = 'todos';
     this.terminoBusqueda = '';
@@ -280,6 +284,8 @@ export class Catalog implements OnInit {
     let baseDatos: any[] = [];
     if (this.tipoActual === 'cafe') {
       baseDatos = this.todosCafe;
+    } else if (this.tipoActual === 'productos') {
+      baseDatos = this.todosProductos;
     } else if (this.tipoActual === 'cactus') {
       baseDatos = this.todosCactus;
     } else {
@@ -340,7 +346,7 @@ export class Catalog implements OnInit {
     this.cantidadSeleccionada = 1;
 
     const tipoProd = (producto.tipo || producto.tipoProducto || this.tipoActual || '').toLowerCase();
-    if (tipoProd === 'recuerdo' && this.variantesProducto.length > 0) {
+    if ((tipoProd === 'recuerdo' || tipoProd === 'productos' || tipoProd === 'producto') && this.variantesProducto.length > 0) {
       const primeraNombre = this.variantesProducto[0].nombreVariante || this.variantesProducto[0].nombre_variante;
       if (this.variantesProducto.length === 1 && primeraNombre === 'Estándar') {
         this.tieneVariantesReales = false;

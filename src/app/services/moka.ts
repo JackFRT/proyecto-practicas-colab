@@ -24,11 +24,12 @@ export class Moka {
         "La seguridad es lo primero. ¡Estoy vigilando que nadie vea tu pantalla!"
     ];
     const elegido = frasesAuth[Math.floor(Math.random() * frasesAuth.length)];
-    return { texto: elegido, imagen: 'barista_emocionada.png', castigo: false };
+    return { texto: elegido, imagen: 'barista_emocionada.webp', castigo: false };
   }
 
   public dispararEvento(texto: string, imagen: string, mantener: boolean = false) {
-      this.eventoMoka$.next({texto, imagen, mantener});
+      const imgWebp = (imagen || 'barista_saludando.webp').replace(/\.png$/i, '.webp');
+      this.eventoMoka$.next({texto, imagen: imgWebp, mantener});
   }
 
   private dialogosUsados: Record<string, string[]> = {
@@ -125,10 +126,17 @@ export class Moka {
     }
 
     if (this.clicksSeguidos === 1) {
-        const esDato = Math.random() > 0.7;
+        const r = Math.random();
+        if (r > 0.7) {
+            return {
+                texto: this.obtenerFraseAleatoria('datos_curiosos'),
+                imagen: Math.random() > 0.5 ? 'barista_emocionada.webp' : 'barista_presumida.webp',
+                castigo: false
+            };
+        }
         return { 
-            texto: this.obtenerFraseAleatoria(esDato ? 'datos_curiosos' : 'normal'), 
-            imagen: esDato ? 'barista_emocionada.webp' : 'barista_feliz.webp',
+            texto: this.obtenerFraseAleatoria('normal'), 
+            imagen: Math.random() > 0.8 ? 'barista_enamorada.webp' : 'barista_feliz.webp',
             castigo: false 
         };
     } else if (this.clicksSeguidos === 2) {

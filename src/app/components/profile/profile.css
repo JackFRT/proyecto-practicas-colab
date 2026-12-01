@@ -182,36 +182,50 @@
 .glass-danger-zone h3 { color: white; margin-top: 0; }
 .glass-danger-zone p { color: rgba(255,255,255,0.7); line-height: 1.5; margin-bottom: 0; }
 
+.config-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.code-request-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
 .fade-in { animation: fadeIn 0.4s ease forwards; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 768px) {
-    .perfil-header { flex-direction: column; gap: 15px; }
-    .perfil-grid { flex-direction: column; }
-    .glass-sidebar-perfil { width: 100%; }
+    .perfil-glass-wrapper { padding: 12px !important; }
+    .perfil-header { flex-direction: column; align-items: stretch; gap: 12px; }
+    .header-left-group { justify-content: flex-start; flex-wrap: wrap; }
+    .perfil-header h1 { font-size: 1.05rem; white-space: normal; }
+    .header-actions { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .header-actions button { flex: 1 1 auto; justify-content: center; padding: 7px 11px; font-size: 0.75rem; }
+
+    .perfil-grid { flex-direction: column; gap: 18px; }
+    .glass-sidebar-perfil { width: 100%; box-sizing: border-box; position: relative !important; top: 0 !important; padding: 18px 14px !important; height: auto !important; max-height: none !important; margin-bottom: 4px; gap: 18px; }
+    .perfil-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .perfil-nav button { padding: 10px !important; font-size: 0.82rem !important; flex-direction: row; justify-content: center; text-align: center; gap: 6px; }
+
     .grid-2 { grid-template-columns: 1fr; }
+    .glass-card, .order-header { padding: 16px !important; }
     .order-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .order-footer-actions { flex-direction: column; gap: 15px; align-items: flex-start; }
+    .order-footer-actions { flex-direction: column; gap: 12px; align-items: stretch; }
+    .order-footer-actions .btn-glass-pdf { width: 100%; justify-content: center; padding: 9px 14px; }
+    .order-item { flex-direction: row; text-align: left; }
+    .order-item img { width: 54px !important; height: 54px !important; flex-shrink: 0; }
 }
 
-@media (max-width: 768px) {
-    .perfil-glass-wrapper { padding: 10px !important; }
-    .perfil-header { flex-direction: column; gap: 15px; text-align: center; }
-    .header-actions { width: 100%; flex-direction: column; }
-    .header-actions button { width: 100%; justify-content: center; }
-    
-    .glass-sidebar-perfil { position: relative !important; top: 0 !important; padding: 20px 15px !important; height: auto !important; max-height: none !important; margin-bottom: 20px; }
-    .perfil-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .perfil-nav button { padding: 10px !important; font-size: 0.85rem !important; flex-direction: column; text-align: center; gap: 5px; }
-    
-    .glass-card, .order-header { padding: 15px !important; }
-    .order-item { flex-direction: column; text-align: center; }
-    .order-item img { width: 100% !important; height: 150px !important; }
-}
-
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .perfil-nav { grid-template-columns: 1fr !important; }
     .cupones-grid { grid-template-columns: 1fr !important; }
+    .code-request-row { flex-direction: column; }
+    .code-request-row button,
+    .glass-card .btn-glass-solid { width: 100%; justify-content: center; padding: 10px 16px; }
 }
 
 /* MODO CLARO PARA PERFIL DE CLIENTE */

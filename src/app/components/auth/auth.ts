@@ -45,7 +45,7 @@ export class Auth implements OnInit, OnDestroy {
       const saludo = this.mokaService.interactuarAuth();
       this.mokaTexto = "¡Hola! Estoy aquí para asegurarme de que entres a salvo al museo.";
       this.mokaImg = saludo.imagen;
-      this.mokaService.dispararEvento(this.mokaTexto, 'barista_saludando.png', false);
+      this.mokaService.dispararEvento(this.mokaTexto, 'barista_saludando.webp', false);
   }
 
   ngOnDestroy() {

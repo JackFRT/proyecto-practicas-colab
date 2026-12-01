@@ -21,7 +21,7 @@
                     <i class="fas fa-quote-left quote-mark"></i>
                     {{ mokaMensaje }}
                 </div>
-                <img [src]="'/assets/images/barista/' + mokaImagen" alt="Moka" class="moka-img">
+                <img [src]="'/assets/images/barista/' + mokaImagen" alt="Moka" class="moka-img" onerror="this.onerror=null; this.src='/assets/images/barista/barista_saludando.webp'">
             </div>
 
             <div class="wheel-panel">

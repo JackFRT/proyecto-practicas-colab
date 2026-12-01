@@ -54,6 +54,11 @@ public class HomeController {
                 .filter(p -> "cactus".equalsIgnoreCase(p.getTipoProducto()))
                 .collect(Collectors.toList());
 
+        var productosDestacados = todosLosProductos.stream()
+                .filter(p -> "productos".equalsIgnoreCase(p.getTipoProducto())
+                        || "producto".equalsIgnoreCase(p.getTipoProducto()))
+                .collect(Collectors.toList());
+
         var souvenirs = todosLosProductos.stream()
                 .filter(p -> "recuerdo".equalsIgnoreCase(p.getTipoProducto())
                         || "ropa".equalsIgnoreCase(p.getTipoProducto())
@@ -63,6 +68,8 @@ public class HomeController {
         respuesta.put("cafeteria", cafeteria);
         respuesta.put("cafe", cafeteria);
         respuesta.put("cactus", cactus);
+        respuesta.put("productos", productosDestacados);
+        respuesta.put("destacados", productosDestacados);
         respuesta.put("souvenirs", souvenirs);
         respuesta.put("recuerdos", souvenirs);
 

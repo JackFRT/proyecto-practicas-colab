@@ -217,8 +217,8 @@
                 title="Haz clic en Moka para hablar o recibir un dato curioso">
             <img [src]="imagenMoka"
                  alt="Moka Barista"
-                 class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                 onerror="this.src='/assets/images/barista/barista_saludando.png'">
+                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                 onerror="this.onerror=null; this.src='/assets/images/barista/barista_saludando.webp'">
             <span class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-black"
                   [ngClass]="mokaSilenciada ? 'bg-gray-400' : 'bg-[#2ecc71]'"></span>
         </button>

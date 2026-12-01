@@ -28,7 +28,7 @@ export class Empleado implements OnInit {
   cargando: boolean = true;
   menuLateralAbierto: boolean = true;
   
-  vistaInventario: 'cactus' | 'cafe' | 'recuerdo' = 'cactus';
+  vistaInventario: 'cactus' | 'cafe' | 'recuerdo' | 'productos' = 'cactus';
   terminoBusqueda: string = '';
   categoriaFiltro: string = 'todas';
 
@@ -279,7 +279,7 @@ export class Empleado implements OnInit {
     });
   }
 
-  cambiarVistaInventario(tipo: 'cactus' | 'cafe' | 'recuerdo') {
+  cambiarVistaInventario(tipo: 'cactus' | 'cafe' | 'recuerdo' | 'productos') {
     this.vistaInventario = tipo;
     this.categoriaFiltro = 'todas';
     this.aplicarFiltros();
