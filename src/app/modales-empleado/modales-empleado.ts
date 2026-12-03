@@ -105,12 +105,12 @@ export class ModalesEmpleadoComponent {
 
     // Si la ruta ya incluye 'images/', la usamos directo con el backend
     if (fileName.includes('images/')) {
-        return `http://localhost:8080/api/archivos/${fileName}`;
+        return `https://backend-museo-production.up.railway.app/api/archivos/${fileName}`;
     }
 
     fileName = fileName.split('\\').pop()?.split('/').pop() || fileName;
     const carpetaTipo = tipo ? tipo : 'cactus'; 
     
-    return `http://localhost:8080/api/archivos/images/${carpetaTipo}/${fileName}`;
+    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpetaTipo}/${fileName}`;
   }
 }

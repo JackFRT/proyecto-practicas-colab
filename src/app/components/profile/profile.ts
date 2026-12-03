@@ -64,7 +64,7 @@ export class Profile implements OnInit {
 
   cargarDatos(id_usuario: number) {
     this.cargando = true;
-    this.http.get<any>(`http://localhost:8080/api/perfil/cargar/${id_usuario}`).subscribe({
+    this.http.get<any>(`https://backend-museo-production.up.railway.app/api/perfil/cargar/${id_usuario}`).subscribe({
       next: (res) => {
         if (res.success) {
           this.usuario = res.usuario;
@@ -166,7 +166,7 @@ export class Profile implements OnInit {
     if (!img) return '/assets/images/museo/logo-cafe.png';
     if (img.startsWith('http') || img.startsWith('/assets')) return img;
     const tipo = item?.producto?.tipo || item?.producto?.tipoProducto || 'cactus';
-    return `http://localhost:8080/api/archivos/images/${tipo}/${img}`;
+    return `https://backend-museo-production.up.railway.app/api/archivos/images/${tipo}/${img}`;
   }
 
   get alertaDni(): string {
@@ -240,7 +240,7 @@ export class Profile implements OnInit {
       telefono: this.editTelefono
     };
 
-    this.http.post<any>('http://localhost:8080/api/perfil/actualizar', payload).subscribe({
+    this.http.post<any>('https://backend-museo-production.up.railway.app/api/perfil/actualizar', payload).subscribe({
       next: (res) => {
         if (res.success) {
           this.mostrarToast(res.mensaje || 'Perfil actualizado correctamente.');
@@ -276,7 +276,7 @@ export class Profile implements OnInit {
     this.enviandoCodigo = true;
     this.mensajeCambioPass = null;
 
-    this.http.post<any>('http://localhost:8080/api/auth/recuperar/solicitar', { email: correo }).subscribe({
+    this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/recuperar/solicitar', { email: correo }).subscribe({
       next: (res) => {
         this.enviandoCodigo = false;
         if (res.success) {
@@ -310,7 +310,7 @@ export class Profile implements OnInit {
     this.enviandoCodigo = true;
     this.mensajeCambioPass = null;
 
-    this.http.post<any>('http://localhost:8080/api/auth/recuperar/cambiar', {
+    this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/recuperar/cambiar', {
       email: this.correoParaCodigo.trim(),
       codigo: this.codigoVerificacionPass.trim(),
       nueva_password: this.editPass.trim()
@@ -342,7 +342,7 @@ export class Profile implements OnInit {
   eliminarCuenta() {
     if (confirm('ALERTA: Esta acción es irreversible. ¿Deseas eliminar tu cuenta, progreso y premios permanentemente?')) {
       const idUsuario = this.usuario.idUsuario || this.usuario.id_usuario;
-      this.http.delete<any>(`http://localhost:8080/api/perfil/eliminar/${idUsuario}`).subscribe({
+      this.http.delete<any>(`https://backend-museo-production.up.railway.app/api/perfil/eliminar/${idUsuario}`).subscribe({
         next: (res) => {
           if (res.success) {
             localStorage.removeItem('usuario_cactus');
@@ -360,7 +360,7 @@ export class Profile implements OnInit {
   }
 
   abrirPDF(id_reserva: number) {
-    window.open(`http://localhost:8080/api/pedidos/comprobante/${id_reserva}`, '_blank');
+    window.open(`https://backend-museo-production.up.railway.app/api/pedidos/comprobante/${id_reserva}`, '_blank');
   }
 
   irTienda() { this.router.navigate(['/']); }

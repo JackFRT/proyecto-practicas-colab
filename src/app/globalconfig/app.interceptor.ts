@@ -5,9 +5,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const apiBase = getApiBaseUrl();
   let targetUrl = req.url;
 
-  // Redirige automáticamente http://localhost:8080 al dominio de Railway cuando está desplegado en Cloudflare Pages
-  if (targetUrl.startsWith('http://localhost:8080') && apiBase !== 'http://localhost:8080') {
-    targetUrl = targetUrl.replace('http://localhost:8080', apiBase);
+  // Redirige automáticamente https://backend-museo-production.up.railway.app al dominio de Railway cuando está desplegado en Cloudflare Pages
+  if (targetUrl.startsWith('https://backend-museo-production.up.railway.app') && apiBase !== 'https://backend-museo-production.up.railway.app') {
+    targetUrl = targetUrl.replace('https://backend-museo-production.up.railway.app', apiBase);
   }
 
   const esRutaPublica =

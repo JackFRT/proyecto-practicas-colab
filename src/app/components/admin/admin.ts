@@ -73,7 +73,7 @@ export class AdminPanel implements OnInit {
   cargarDatos() {
     this.cargando = true;
 
-    this.http.get<any>('http://localhost:8080/api/admin/dashboard').subscribe({
+    this.http.get<any>('https://backend-museo-production.up.railway.app/api/admin/dashboard').subscribe({
       next: (res) => {
         if (res.success) {
           this.usuarios = res.usuarios || [];
@@ -228,10 +228,10 @@ export class AdminPanel implements OnInit {
     };
 
     if (this.accionPendiente.accion === 'cambiar_rol') {
-      url = 'http://localhost:8080/api/admin/cambiar-rol';
+      url = 'https://backend-museo-production.up.railway.app/api/admin/cambiar-rol';
       payload.nuevo_rol = this.accionPendiente.extraData.nuevo_rol;
     } else if (this.accionPendiente.accion === 'resetear_ruleta') {
-      url = 'http://localhost:8080/api/admin/resetear-ruleta';
+      url = 'https://backend-museo-production.up.railway.app/api/admin/resetear-ruleta';
     }
 
     this.cargando = true;
@@ -264,13 +264,13 @@ export class AdminPanel implements OnInit {
 
   verComprobante(archivo: string) {
     if (!archivo) return;
-    this.imagenSeleccionada = `http://localhost:8080/api/archivos/images/comprobantes/${archivo}`;
+    this.imagenSeleccionada = `https://backend-museo-production.up.railway.app/api/archivos/images/comprobantes/${archivo}`;
     this.modalImagenAbierto = true;
   }
 
   abrirTicketOrden(idOrden: number) {
     if (!idOrden) return;
-    window.open(`http://localhost:8080/api/pedidos/comprobante/${idOrden}`, '_blank');
+    window.open(`https://backend-museo-production.up.railway.app/api/pedidos/comprobante/${idOrden}`, '_blank');
   }
 
   cerrarModalImagen() {

@@ -32,11 +32,11 @@ export class About implements OnInit, OnDestroy {
     if (nombreArchivo.startsWith('http') || nombreArchivo.startsWith('/assets')) {
       return nombreArchivo;
     }
-    return `http://localhost:8080/api/archivos/images/${carpeta}/${nombreArchivo}`;
+    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpeta}/${nombreArchivo}`;
   }
 
   ngOnInit() {
-    const urlAPI = 'http://localhost:8080/api/publico/inicio';
+    const urlAPI = 'https://backend-museo-production.up.railway.app/api/publico/inicio';
 
     this.http.get<any>(urlAPI).subscribe({
       next: (data) => {

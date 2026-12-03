@@ -102,7 +102,7 @@ export class Catalog implements OnInit {
       etiqueta: 'Tradición Ayacuchana • Café de Especialidad',
       icono: 'fa-mug-hot',
       titulo: 'EL ARTE DEL TUESTE Y CULTIVO',
-      descripcion: 'Descubre el proceso detrás de nuestra selección de granos de especialidad del VRAEM y nuestra colección viva de cactáceas en el corazón de Ayacucho.',
+      descripcion: 'Descubre el proceso detrás de nuestra selección de granos de especialidad de altura y nuestra colección viva de cactáceas en el corazón de Ayacucho.',
       destacado: '✨ Granos selectos del VRAEM & Cactáceas nativas',
       imagen: '/assets/images/decoracion/cactusWaris.jpg'
     }
@@ -171,7 +171,7 @@ export class Catalog implements OnInit {
       const idValidado = this.usuarioActual.idUsuario || this.usuarioActual.id_usuario;
 
       if (idValidado) {
-        this.http.get<any>(`http://localhost:8080/api/perfil/cargar/${idValidado}`).subscribe({
+        this.http.get<any>(`https://backend-museo-production.up.railway.app/api/perfil/cargar/${idValidado}`).subscribe({
           next: (res) => {
             if (res.success) {
               this.usuarioActual = res.usuario;
@@ -196,7 +196,7 @@ export class Catalog implements OnInit {
       }
     }
 
-    this.http.get<any>('http://localhost:8080/api/publico/inicio').subscribe({
+    this.http.get<any>('https://backend-museo-production.up.railway.app/api/publico/inicio').subscribe({
       next: (data) => {
         this.todosCafe = data.cafeteria || data.cafe || [];
         this.todosProductos = data.productos || data.destacados || [];
@@ -243,7 +243,7 @@ export class Catalog implements OnInit {
     if (str.startsWith('http') || str.startsWith('/assets')) return str;
 
     const carpeta = carpetaHint || (this.productoSeleccionado?.tipo || this.productoSeleccionado?.tipoProducto || this.tipoActual || 'cactus');
-    return `http://localhost:8080/api/archivos/images/${carpeta}/${str}`;
+    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpeta}/${str}`;
   }
 
   getRutaImagenProducto(producto: any): string {
@@ -593,7 +593,7 @@ export class Catalog implements OnInit {
 
     const idUsuario = this.usuarioActual?.idUsuario || this.usuarioActual?.id_usuario;
 
-    this.http.post<any>('http://localhost:8080/api/pedidos/validar-cupon', {
+    this.http.post<any>('https://backend-museo-production.up.railway.app/api/pedidos/validar-cupon', {
       codigo: codigoLimpio,
       id_usuario: idUsuario
     }).subscribe({
@@ -658,7 +658,7 @@ export class Catalog implements OnInit {
       formData.append('comprobante', this.archivoComprobante);
     }
 
-    this.http.post<any>('http://localhost:8080/api/pedidos/crear', formData).subscribe({
+    this.http.post<any>('https://backend-museo-production.up.railway.app/api/pedidos/crear', formData).subscribe({
       next: (res) => {
         if (res.success) {
           if (finalTel) this.usuarioActual.telefono = finalTel;
@@ -690,7 +690,7 @@ export class Catalog implements OnInit {
   abrirComprobanteEmitido(event?: Event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     if (this.ordenGeneradaId) {
-      window.open(`http://localhost:8080/api/pedidos/comprobante/${this.ordenGeneradaId}`, '_blank');
+      window.open(`https://backend-museo-production.up.railway.app/api/pedidos/comprobante/${this.ordenGeneradaId}`, '_blank');
     }
   }
 

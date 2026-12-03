@@ -185,7 +185,7 @@ export class Auth implements OnInit, OnDestroy {
     this.mensajeExito = '';
 
     if (this.isLoginMode) {
-      this.http.post<any>('http://localhost:8080/api/auth/login', { 
+      this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/login', { 
         email: this.email, 
         password: this.password,
         websiteHp: this.websiteHp
@@ -230,7 +230,7 @@ export class Auth implements OnInit, OnDestroy {
         websiteHp: this.websiteHp
       };
 
-      this.http.post<any>('http://localhost:8080/api/auth/registro', payload).subscribe({
+      this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/registro', payload).subscribe({
         next: (res) => {
           this.cargando = false;
           if (res.success) {
@@ -260,7 +260,7 @@ export class Auth implements OnInit, OnDestroy {
       
       this.cargando = true;
       
-      this.http.post<any>('http://localhost:8080/api/auth/recuperar/solicitar', { email: this.email }).subscribe({
+      this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/recuperar/solicitar', { email: this.email }).subscribe({
         next: (res) => {
           this.cargando = false;
           if (res.success) {
@@ -278,7 +278,7 @@ export class Auth implements OnInit, OnDestroy {
       
       this.cargando = true;
       
-      this.http.post<any>('http://localhost:8080/api/auth/recuperar/cambiar', { 
+      this.http.post<any>('https://backend-museo-production.up.railway.app/api/auth/recuperar/cambiar', { 
           email: this.email, 
           codigo: this.codigoRecuperacion, 
           nueva_password: this.password 

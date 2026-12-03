@@ -107,7 +107,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const idUsuario = user?.idUsuario || user?.id_usuario || user?.id;
       if (!idUsuario) return;
 
-      this.http.get<any>(`http://localhost:8080/api/pedidos/notificaciones/${idUsuario}`).subscribe({
+      this.http.get<any>(`https://backend-museo-production.up.railway.app/api/pedidos/notificaciones/${idUsuario}`).subscribe({
         next: (res) => {
           if (res && res.success && Array.isArray(res.notificaciones)) {
             this.notificacionesPedidos = res.notificaciones;

@@ -18,7 +18,7 @@ export class AuthService {
 
   iniciarSesion(correo: string, password: string) {
     
-    const urlAPI = 'http://localhost:8080/api/auth/login';
+    const urlAPI = 'https://backend-museo-production.up.railway.app/api/auth/login';
     
     
     return this.http.post<any>(urlAPI, { email: correo, password: password });
@@ -26,7 +26,7 @@ export class AuthService {
 
   
   registrar(usuario: any) {
-    const urlAPI = 'http://localhost:8080/api/auth/registro';
+    const urlAPI = 'https://backend-museo-production.up.railway.app/api/auth/registro';
     return this.http.post<any>(urlAPI, usuario);
   }
 

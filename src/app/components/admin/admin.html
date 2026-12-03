@@ -7,7 +7,7 @@
                     (click)="menuLateralAbierto = !menuLateralAbierto"
                     [title]="menuLateralAbierto ? 'Ocultar menú lateral' : 'Mostrar menú lateral'">
                 <i class="fas" [ngClass]="menuLateralAbierto ? 'fa-bars-staggered' : 'fa-bars'"></i>
-                <span class="hide-xs">{{ menuLateralAbierto ? 'Ocultar menú' : 'Menú' }}</span>
+                <span class="hide-xs">{{ menuLateralAbierto ? '' : '' }}</span>
             </button>
 
             <div class="brand-title">
@@ -33,16 +33,6 @@
             <button type="button" class="btn-discreet" (click)="cargarDatos()" title="Actualizar métricas">
                 <i class="fas fa-sync-alt" [class.fa-spin]="cargando"></i>
                 <span class="hide-sm">Actualizar</span>
-            </button>
-
-            <button type="button" class="btn-discreet" (click)="ir('/empleado/dashboard')">
-                <i class="fas fa-clipboard-list"></i>
-                <span class="hide-sm">Panel Empleado</span>
-            </button>
-
-            <button type="button" class="btn-discreet" (click)="ir('/')">
-                <i class="fas fa-store"></i>
-                <span class="hide-sm">Tienda</span>
             </button>
 
             <button type="button" class="btn-discreet-danger" (click)="cerrarSesion()">

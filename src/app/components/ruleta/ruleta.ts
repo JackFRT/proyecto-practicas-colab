@@ -57,7 +57,7 @@ export class Ruleta implements OnInit {
   cargarRuleta() {
     const idUsuario = this.usuarioActual.idUsuario || this.usuarioActual.id_usuario;
 
-    this.http.get<any>(`http://localhost:8080/api/ruleta/cargar/${idUsuario}`).subscribe({
+    this.http.get<any>(`https://backend-museo-production.up.railway.app/api/ruleta/cargar/${idUsuario}`).subscribe({
       next: (res) => {
         if (res.premios && res.premios.length > 0) {
           this.premios = res.premios.map((p: any) => ({
@@ -188,7 +188,7 @@ export class Ruleta implements OnInit {
 
     const idUsuario = this.usuarioActual.idUsuario || this.usuarioActual.id_usuario;
 
-    this.http.post<any>(`http://localhost:8080/api/ruleta/girar/${idUsuario}`, {}).subscribe({
+    this.http.post<any>(`https://backend-museo-production.up.railway.app/api/ruleta/girar/${idUsuario}`, {}).subscribe({
       next: (data) => {
         const premioBackend = data.premio;
         let premioObjetivo = this.premios.find(p =>

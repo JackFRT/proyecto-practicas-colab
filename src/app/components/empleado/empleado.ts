@@ -266,7 +266,7 @@ export class Empleado implements OnInit {
 
     // Si la ruta ya trae la estructura de carpetas, la respetamos directo
     if (fileName.includes('images/')) {
-        return `http://localhost:8080/api/archivos/${fileName}`;
+        return `https://backend-museo-production.up.railway.app/api/archivos/${fileName}`;
     }
 
     fileName = fileName.split('\\').pop()?.split('/').pop() || fileName;
@@ -274,7 +274,7 @@ export class Empleado implements OnInit {
     // Si no pasan el tipo, intentamos deducirlo o usamos 'cactus' por defecto
     let carpetaTipo = tipo ? tipo : 'cactus';
     if (carpetaTipo === 'noticias') carpetaTipo = 'news';
-    return `http://localhost:8080/api/archivos/images/${carpetaTipo}/${fileName}`;
+    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpetaTipo}/${fileName}`;
   }
 
   // 1. Obtener la ruta de la portada real
@@ -439,7 +439,7 @@ export class Empleado implements OnInit {
         id_noticia: n.id_noticia || n.idNoticia,
         prioridad: idx + 1
       }));
-      this.http.post<any>('http://localhost:8080/api/marketing/noticias/reordenar', ordenPayload).subscribe({
+      this.http.post<any>('https://backend-museo-production.up.railway.app/api/marketing/noticias/reordenar', ordenPayload).subscribe({
         next: (res) => { if (res.success) this.mostrarToast("Prioridad actualizada"); }
       });
     }
@@ -462,14 +462,14 @@ export class Empleado implements OnInit {
 
     this.busquedaFidelidadActiva = true;
 
-    this.http.get<any>(`http://localhost:8080/api/usuarios?termino=${encodeURIComponent(valor)}`).subscribe({
+    this.http.get<any>(`https://backend-museo-production.up.railway.app/api/usuarios?termino=${encodeURIComponent(valor)}`).subscribe({
       next: (res) => {
         const lista = Array.isArray(res) ? res : (res?.clientes || []);
         this.sugerenciasClientes = lista;
         this.cdr.detectChanges();
       },
       error: () => {
-        this.http.post<any>('http://localhost:8080/api/empleado/clientes/buscar', { termino: valor }).subscribe({
+        this.http.post<any>('https://backend-museo-production.up.railway.app/api/empleado/clientes/buscar', { termino: valor }).subscribe({
           next: (res2) => {
             this.sugerenciasClientes = res2?.clientes || [];
             this.cdr.detectChanges();
@@ -509,7 +509,7 @@ export class Empleado implements OnInit {
     this.cargando = true;
     this.mensajeFidelidadEstado = null;
 
-    this.http.post<any>(`http://localhost:8080/api/usuarios/${idCliente}/visita`, {}).subscribe({
+    this.http.post<any>(`https://backend-museo-production.up.railway.app/api/usuarios/${idCliente}/visita`, {}).subscribe({
       next: (res) => {
         this.cargando = false;
         if (res && res.success) {
@@ -544,7 +544,7 @@ export class Empleado implements OnInit {
     this.cargando = true;
     
     // 1. Cargamos el dashboard principal (Órdenes, Cupones, Noticias, Ruleta)
-    this.http.get<any>(`http://localhost:8080/api/empleado/dashboard/${this.idEmpleado}`).subscribe({
+    this.http.get<any>(`https://backend-museo-production.up.railway.app/api/empleado/dashboard/${this.idEmpleado}`).subscribe({
       next: (res) => {
         if (res && res.success) {
           this.reservas_activas = res.ordenesActivas || [];
@@ -558,13 +558,13 @@ export class Empleado implements OnInit {
           this.premios_ruleta = res.ruleta || res.premios_ruleta || [];
           
           if (this.cupones.length === 0) {
-              this.http.get<any[]>('http://localhost:8080/api/marketing/cupones/listar').subscribe(c => {
+              this.http.get<any[]>('https://backend-museo-production.up.railway.app/api/marketing/cupones/listar').subscribe(c => {
                   this.cupones = this.filtrarSoloCuponesPublicos(c || []);
                   this.cdr.detectChanges();
               });
           }
           if (this.noticias.length === 0) {
-              this.http.get<any[]>('http://localhost:8080/api/marketing/noticias/listar').subscribe(n => {
+              this.http.get<any[]>('https://backend-museo-production.up.railway.app/api/marketing/noticias/listar').subscribe(n => {
                   this.noticias = n || [];
                   this.cdr.detectChanges();
               });
@@ -575,12 +575,12 @@ export class Empleado implements OnInit {
         }
         
         // 2. Cargamos las categorías de forma independiente
-        this.http.get<any>('http://localhost:8080/api/inventario/categorias').subscribe({
+        this.http.get<any>('https://backend-museo-production.up.railway.app/api/inventario/categorias').subscribe({
             next: (categoriasBD) => {
                 this.categorias = categoriasBD || [];
                 
                 // 3. Cargamos los productos del inventario de forma independiente
-                this.http.get<any>('http://localhost:8080/api/inventario/productos').subscribe({
+                this.http.get<any>('https://backend-museo-production.up.railway.app/api/inventario/productos').subscribe({
                     next: (productosBD) => {
                         this.inventario = productosBD || [];
                         this.aplicarFiltros();
@@ -607,7 +607,7 @@ export class Empleado implements OnInit {
       error: (err) => { 
         console.error("Error cargando dashboard principal:", err);
         // Aun si falla el dashboard general, intentamos cargar el inventario para no bloquear la pantalla
-        this.http.get<any>('http://localhost:8080/api/inventario/productos').subscribe({
+        this.http.get<any>('https://backend-museo-production.up.railway.app/api/inventario/productos').subscribe({
             next: (productosBD) => {
                 this.inventario = productosBD || [];
                 this.aplicarFiltros();
@@ -629,11 +629,11 @@ export class Empleado implements OnInit {
     const form = event.target as HTMLFormElement;
     
     let urlTarget = '';
-    if (accion === 'guardar_categoria') urlTarget = 'http://localhost:8080/api/inventario/categorias/guardar';
-    else if (accion === 'guardar_producto') urlTarget = 'http://localhost:8080/api/inventario/productos/guardar';
-    else if (accion === 'guardar_noticia') urlTarget = `http://localhost:8080/api/marketing/noticias/guardar/${this.idEmpleado}`;
-    else if (accion === 'guardar_cupon') urlTarget = 'http://localhost:8080/api/marketing/cupones/guardar';
-    else if (accion === 'guardar_premio_ruleta') urlTarget = 'http://localhost:8080/api/ruleta/guardar';
+    if (accion === 'guardar_categoria') urlTarget = 'https://backend-museo-production.up.railway.app/api/inventario/categorias/guardar';
+    else if (accion === 'guardar_producto') urlTarget = 'https://backend-museo-production.up.railway.app/api/inventario/productos/guardar';
+    else if (accion === 'guardar_noticia') urlTarget = `https://backend-museo-production.up.railway.app/api/marketing/noticias/guardar/${this.idEmpleado}`;
+    else if (accion === 'guardar_cupon') urlTarget = 'https://backend-museo-production.up.railway.app/api/marketing/cupones/guardar';
+    else if (accion === 'guardar_premio_ruleta') urlTarget = 'https://backend-museo-production.up.railway.app/api/ruleta/guardar';
 
     if (urlTarget === '') {
         alert("Acción no reconocida: " + accion);
@@ -788,11 +788,11 @@ export class Empleado implements OnInit {
           
           // Refrescamos los datos específicos al instante
           if (accion === 'guardar_cupon') {
-              this.http.get<any[]>('http://localhost:8080/api/marketing/cupones/listar').subscribe({
+              this.http.get<any[]>('https://backend-museo-production.up.railway.app/api/marketing/cupones/listar').subscribe({
                   next: (lista) => { this.cupones = this.filtrarSoloCuponesPublicos(lista || []); this.cdr.detectChanges(); }
               });
           } else if (accion === 'guardar_noticia') {
-              this.http.get<any[]>('http://localhost:8080/api/marketing/noticias/listar').subscribe({
+              this.http.get<any[]>('https://backend-museo-production.up.railway.app/api/marketing/noticias/listar').subscribe({
                   next: (lista) => { this.noticias = lista || []; this.cdr.detectChanges(); }
               });
           }
@@ -806,7 +806,7 @@ export class Empleado implements OnInit {
   }
 
   cargarCupones() {
-    this.http.get<any[]>('http://localhost:8080/api/marketing/cupones/listar').subscribe({
+    this.http.get<any[]>('https://backend-museo-production.up.railway.app/api/marketing/cupones/listar').subscribe({
       next: (res) => {
         this.cupones = this.filtrarSoloCuponesPublicos(res || []);
         this.cdr.detectChanges();
@@ -826,37 +826,37 @@ export class Empleado implements OnInit {
 
       if (accion.includes('eliminar_producto')) {
           const idProd = extraData.id || extraData.id_producto;
-          urlTarget = `http://localhost:8080/api/inventario/productos/eliminar/${idProd}`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/inventario/productos/eliminar/${idProd}`;
           metodo = 'DELETE';
       } else if (accion.includes('eliminar_categoria')) {
           const idCat = extraData.id || extraData.id_categoria || extraData.idCategoria;
-          urlTarget = `http://localhost:8080/api/inventario/categorias/eliminar/${idCat}`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/inventario/categorias/eliminar/${idCat}`;
           metodo = 'DELETE';
       } else if (accion === 'aprobar' || accion === 'listo' || accion === 'completar' || accion === 'cancelar' || accion === 'reportar') {
-          urlTarget = `http://localhost:8080/api/empleado/ordenes/${extraData.id_reserva}/estado`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/empleado/ordenes/${extraData.id_reserva}/estado`;
           extraData.accion = accion;
           extraData.nuevo_estado = accion;
           extraData.id_empleado = this.idEmpleado;
       } else if (accion === 'registrar_visita') {
-          urlTarget = `http://localhost:8080/api/usuarios/${extraData.id_cliente}/visita`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/usuarios/${extraData.id_cliente}/visita`;
       } else if (accion === 'toggle_noticia') {
-          urlTarget = `http://localhost:8080/api/marketing/noticias/toggle/${extraData.id}/usuario/${this.idEmpleado}`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/marketing/noticias/toggle/${extraData.id}/usuario/${this.idEmpleado}`;
       } else if (accion === 'eliminar_premio_ruleta') {
           const idPremio = extraData.id || extraData.id_premio;
-          urlTarget = `http://localhost:8080/api/ruleta/eliminar/${idPremio}`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/ruleta/eliminar/${idPremio}`;
           metodo = 'DELETE';
       } else if (accion === 'guardar_probabilidades_ruleta') {
-          urlTarget = `http://localhost:8080/api/ruleta/probabilidades`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/ruleta/probabilidades`;
       } else if (accion === 'eliminar_imagen') {
-          urlTarget = `http://localhost:8080/api/inventario/productos/${extraData.id_producto}/imagen/${extraData.id_imagen}`;
+          urlTarget = `https://backend-museo-production.up.railway.app/api/inventario/productos/${extraData.id_producto}/imagen/${extraData.id_imagen}`;
           metodo = 'DELETE';
       } else if (accion === 'eliminar_cupon') {
         const idCup = extraData.id || extraData.id_cupon;
-        urlTarget = `http://localhost:8080/api/marketing/cupones/eliminar/${idCup}`;
+        urlTarget = `https://backend-museo-production.up.railway.app/api/marketing/cupones/eliminar/${idCup}`;
         metodo = 'DELETE';
     } else if (accion === 'eliminar_noticia') {
         const idNot = extraData.id || extraData.id_noticia;
-        urlTarget = `http://localhost:8080/api/marketing/noticias/eliminar/${idNot}/usuario/${this.idEmpleado}`;
+        urlTarget = `https://backend-museo-production.up.railway.app/api/marketing/noticias/eliminar/${idNot}/usuario/${this.idEmpleado}`;
         metodo = 'DELETE';
     }
 
@@ -902,7 +902,7 @@ export class Empleado implements OnInit {
   }
 
   abrirPDF(id_reserva: number) {
-    window.open(`http://localhost:8080/api/pedidos/ticket/${id_reserva}`, '_blank');
+    window.open(`https://backend-museo-production.up.railway.app/api/pedidos/ticket/${id_reserva}`, '_blank');
   }
 
   enviarWhatsApp(telefono: string, cliente: string, total_pagado: number) {
@@ -1065,7 +1065,7 @@ export class Empleado implements OnInit {
               id_premio: p.id_premio || p.idPremio,
               probabilidad: Math.round((parseFloat(p.probabilidad) || 0) * 10) / 10
           }));
-          this.http.post<any>('http://localhost:8080/api/ruleta/probabilidades', { premios: listaPremios }).subscribe();
+          this.http.post<any>('https://backend-museo-production.up.railway.app/api/ruleta/probabilidades', { premios: listaPremios }).subscribe();
       }
   }
 }
