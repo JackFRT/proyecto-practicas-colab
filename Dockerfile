@@ -5,12 +5,14 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
+# Detecta automáticamente la ruta donde Angular dejó index.html dentro de dist/
+RUN mkdir -p /app/final_dist && \
+    INDEX_DIR=$(dirname "$(find /app/dist -name index.html | head -n 1)") && \
+    cp -r "$INDEX_DIR"/* /app/final_dist/
 
 # Etapa 2: Servidor web Nginx ligero para producción
 FROM nginx:alpine
-# Copia los archivos compilados (ajusta el nombre si tu carpeta en dist/ es distinta)
-COPY --from=build /app/dist/ht-cactus-museum/browser /usr/share/nginx/html
-# Configuración para que las rutas de Angular (/catalog, /admin, etc.) no den 404 al recargar
+COPY --from=build /app/final_dist /usr/share/nginx/html
 RUN printf 'server {\n\
     listen 8080;\n\
     server_name localhost;\n\
