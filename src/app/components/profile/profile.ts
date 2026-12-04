@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../services/theme';
 import { CartService } from '../../services/cart';
+import { obtenerUrlImagen } from '../../globalconfig/api-config';
 
 @Component({
   selector: 'app-profile',
@@ -161,12 +162,28 @@ export class Profile implements OnInit {
     return (codigo || '').toUpperCase().startsWith('MOKA-');
   }
 
+  obtenerUrlImagen(ruta: string, carpeta: string = 'cactus'): string {
+    return obtenerUrlImagen(ruta, carpeta, '/assets/images/museo/logo-cafe.png');
+  }
+
   getRutaImagen(item: any): string {
-    const img = item?.imagen_url || item?.producto?.imagen_url || '';
-    if (!img) return '/assets/images/museo/logo-cafe.png';
-    if (img.startsWith('http') || img.startsWith('/assets')) return img;
-    const tipo = item?.producto?.tipo || item?.producto?.tipoProducto || 'cactus';
-    return `https://backend-museo-production.up.railway.app/api/archivos/images/${tipo}/${img}`;
+    if (typeof item === 'string') {
+      return this.obtenerUrlImagen(item);
+    }
+    const estilo = (item?.estilo_seleccionado || item?.estiloSeleccionado || '').trim().toLowerCase();
+    const variantes = item?.producto?.variantes;
+    if (estilo && estilo !== 'estándar' && estilo !== 'estandar' && estilo !== 'principal' && Array.isArray(variantes)) {
+      const varMatch = variantes.find((v: any) =>
+        (v.nombre_variante || v.nombreVariante || '').trim().toLowerCase() === estilo
+      );
+      const rutaVar = varMatch?.ruta_imagen || varMatch?.rutaImagen;
+      if (rutaVar) {
+        return this.obtenerUrlImagen(rutaVar, 'var');
+      }
+    }
+    const img = item?.imagen_url || item?.imagenUrl || item?.producto?.imagen_url || '';
+    const tipo = item?.tipo_producto || item?.producto?.tipo || item?.producto?.tipoProducto || 'cactus';
+    return this.obtenerUrlImagen(img, tipo);
   }
 
   get alertaDni(): string {

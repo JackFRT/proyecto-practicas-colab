@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ModalesEmpleadoComponent } from '../../modales-empleado/modales-empleado';
 import { ThemeService } from '../../services/theme';
 import { CartService } from '../../services/cart';
+import { obtenerUrlImagen } from '../../globalconfig/api-config';
 
 @Component({
   selector: 'app-empleado',
@@ -258,23 +259,12 @@ export class Empleado implements OnInit {
     });
   }
 
+  obtenerUrlImagen(ruta: any, tipo: string = ''): string {
+    return obtenerUrlImagen(ruta, tipo || 'cactus', '/assets/images/mascota_cactus/mascota.jpg');
+  }
+
   getRutaImagen(rutaBD: any, tipo: string = ''): string {
-    if (!rutaBD) return '/assets/images/mascota_cactus/mascota.jpg'; 
-    
-    let fileName = typeof rutaBD === 'string' ? rutaBD : String(rutaBD);
-    if (fileName.startsWith('http') || fileName.startsWith('assets/')) return fileName;
-
-    // Si la ruta ya trae la estructura de carpetas, la respetamos directo
-    if (fileName.includes('images/')) {
-        return `https://backend-museo-production.up.railway.app/api/archivos/${fileName}`;
-    }
-
-    fileName = fileName.split('\\').pop()?.split('/').pop() || fileName;
-
-    // Si no pasan el tipo, intentamos deducirlo o usamos 'cactus' por defecto
-    let carpetaTipo = tipo ? tipo : 'cactus';
-    if (carpetaTipo === 'noticias') carpetaTipo = 'news';
-    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpetaTipo}/${fileName}`;
+    return this.obtenerUrlImagen(rutaBD, tipo);
   }
 
   // 1. Obtener la ruta de la portada real

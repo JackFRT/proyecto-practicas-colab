@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, inject, signal, ChangeDetectorRef } from 
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ThemeService } from '../../services/theme';
+import { obtenerUrlImagen } from '../../globalconfig/api-config';
 
 @Component({
   selector: 'app-about',
@@ -27,12 +28,12 @@ export class About implements OnInit, OnDestroy {
 
   tarjetaActiva: number | null = null;
 
+  obtenerUrlImagen(ruta: string, carpeta: string = 'news'): string {
+    return obtenerUrlImagen(ruta, carpeta, '/assets/images/museo/museo.jpg');
+  }
+
   getRutaImagen(nombreArchivo: string, carpeta: string = 'news'): string {
-    if (!nombreArchivo) return '/assets/images/museo/museo.jpg';
-    if (nombreArchivo.startsWith('http') || nombreArchivo.startsWith('/assets')) {
-      return nombreArchivo;
-    }
-    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpeta}/${nombreArchivo}`;
+    return this.obtenerUrlImagen(nombreArchivo, carpeta);
   }
 
   ngOnInit() {

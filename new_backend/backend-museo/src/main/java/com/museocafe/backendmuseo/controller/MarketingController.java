@@ -6,21 +6,17 @@ import com.museocafe.backendmuseo.model.Usuario;
 import com.museocafe.backendmuseo.repository.CuponRepository;
 import com.museocafe.backendmuseo.repository.NoticiaRepository;
 import com.museocafe.backendmuseo.repository.UsuarioRepository;
+import com.museocafe.backendmuseo.service.CloudinaryService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -31,33 +27,18 @@ public class MarketingController {
     private final CuponRepository cuponRepository;
     private final NoticiaRepository noticiaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final CloudinaryService cloudinaryService;
 
-    public MarketingController(CuponRepository cuponRepository, NoticiaRepository noticiaRepository, UsuarioRepository usuarioRepository) {
+    public MarketingController(
+            CuponRepository cuponRepository,
+            NoticiaRepository noticiaRepository,
+            UsuarioRepository usuarioRepository,
+            CloudinaryService cloudinaryService
+    ) {
         this.cuponRepository = cuponRepository;
         this.noticiaRepository = noticiaRepository;
         this.usuarioRepository = usuarioRepository;
-    }
-
-    private String guardarImagenNoticia(MultipartFile archivo) throws Exception {
-        if (archivo == null || archivo.isEmpty()) return null;
-        String original = archivo.getOriginalFilename() != null ? archivo.getOriginalFilename() : "news.jpg";
-        String limpio = original.replaceAll("[^a-zA-Z0-9._-]", "_");
-        String nombreFinal = UUID.randomUUID().toString().substring(0, 8) + "_" + limpio;
-
-        Path dir = Paths.get("uploads/images/news");
-        Files.createDirectories(dir);
-        Path destino = dir.resolve(nombreFinal);
-        Files.copy(archivo.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
-
-        try {
-            if (Files.exists(Paths.get("../../uploads"))) {
-                Path rootDir = Paths.get("../../uploads/images/news");
-                Files.createDirectories(rootDir);
-                Files.copy(destino, rootDir.resolve(nombreFinal), StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (Exception ignored) {
-        }
-        return nombreFinal;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @PostMapping("/cupones/guardar")
@@ -149,8 +130,11 @@ public class MarketingController {
             }
 
             if (fotoNoticia != null && !fotoNoticia.isEmpty()) {
-                String nombreArchivo = guardarImagenNoticia(fotoNoticia);
-                noticia.setImagenUrl(nombreArchivo);
+                if (noticia.getImagenUrl() != null) {
+                    cloudinaryService.eliminarImagenPorUrl(noticia.getImagenUrl());
+                }
+                String urlImagen = cloudinaryService.subirImagen(fotoNoticia, "noticias");
+                noticia.setImagenUrl(urlImagen);
             }
 
             noticiaRepository.save(noticia);
@@ -192,6 +176,11 @@ public class MarketingController {
 
     @DeleteMapping("/noticias/eliminar/{idNoticia}/usuario/{idUsuario}")
     public ResponseEntity<?> eliminarNoticia(@PathVariable Long idNoticia, @PathVariable Long idUsuario) {
+        noticiaRepository.findById(idNoticia).ifPresent(n -> {
+            if (n.getImagenUrl() != null) {
+                cloudinaryService.eliminarImagenPorUrl(n.getImagenUrl());
+            }
+        });
         noticiaRepository.deleteById(idNoticia);
         return ResponseEntity.ok(Map.of("success", true, "mensaje", "Noticia eliminada."));
     }

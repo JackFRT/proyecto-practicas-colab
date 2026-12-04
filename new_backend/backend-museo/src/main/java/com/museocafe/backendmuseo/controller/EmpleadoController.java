@@ -11,6 +11,7 @@ import com.museocafe.backendmuseo.repository.PedidoRepository;
 import com.museocafe.backendmuseo.repository.PremioRuletaRepository;
 import com.museocafe.backendmuseo.repository.ProductoRepository;
 import com.museocafe.backendmuseo.repository.UsuarioRepository;
+import com.museocafe.backendmuseo.service.CloudinaryService;
 import com.museocafe.backendmuseo.service.LimpiezaAutomaticaService;
 import com.museocafe.backendmuseo.service.UsuarioService;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +35,7 @@ public class EmpleadoController {
     private final ProductoRepository productoRepository;
     private final UsuarioService usuarioService;
     private final LimpiezaAutomaticaService limpiezaAutomaticaService;
+    private final CloudinaryService cloudinaryService;
 
     public EmpleadoController(
             PedidoRepository pedidoRepository,
@@ -43,7 +45,8 @@ public class EmpleadoController {
             PremioRuletaRepository premioRuletaRepository,
             ProductoRepository productoRepository,
             UsuarioService usuarioService,
-            LimpiezaAutomaticaService limpiezaAutomaticaService
+            LimpiezaAutomaticaService limpiezaAutomaticaService,
+            CloudinaryService cloudinaryService
     ) {
         this.pedidoRepository = pedidoRepository;
         this.usuarioRepository = usuarioRepository;
@@ -53,6 +56,7 @@ public class EmpleadoController {
         this.productoRepository = productoRepository;
         this.usuarioService = usuarioService;
         this.limpiezaAutomaticaService = limpiezaAutomaticaService;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @GetMapping("/dashboard/{idEmpleado}")
@@ -156,6 +160,10 @@ public class EmpleadoController {
             case "reportar":
                 if (!"cancelado".equalsIgnoreCase(pedido.getEstado())) {
                     devolverStockPedido(pedido);
+                }
+                if (pedido.getComprobantePago() != null) {
+                    cloudinaryService.eliminarImagenPorUrl(pedido.getComprobantePago());
+                    pedido.setComprobantePago(null);
                 }
                 pedido.setEstado("cancelado");
                 if ("reportar".equals(accion) && pedido.getUsuario() != null) {

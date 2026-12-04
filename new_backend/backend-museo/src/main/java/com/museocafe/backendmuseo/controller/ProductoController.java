@@ -8,18 +8,17 @@ import com.museocafe.backendmuseo.model.Producto;
 import com.museocafe.backendmuseo.model.ProductoVariante;
 import com.museocafe.backendmuseo.repository.CategoriaRepository;
 import com.museocafe.backendmuseo.repository.ProductoRepository;
+import com.museocafe.backendmuseo.service.CloudinaryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/inventario")
@@ -28,38 +27,17 @@ public class ProductoController {
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final CloudinaryService cloudinaryService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    private final String UPLOADS_DIR = "uploads/images/";
-
-    public ProductoController(ProductoRepository productoRepository, CategoriaRepository categoriaRepository) {
+    public ProductoController(
+            ProductoRepository productoRepository,
+            CategoriaRepository categoriaRepository,
+            CloudinaryService cloudinaryService
+    ) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
-    }
-
-    private String guardarArchivo(MultipartFile archivo, String subcarpeta) throws Exception {
-        if (archivo == null || archivo.isEmpty()) return null;
-
-        String original = archivo.getOriginalFilename() != null ? archivo.getOriginalFilename() : "img.jpg";
-        String nombreOriginal = original.replaceAll("[^a-zA-Z0-9._-]", "_");
-        String nombreFinal = UUID.randomUUID().toString().substring(0, 8) + "_" + nombreOriginal;
-
-        Path rutaDirectorio = Paths.get(UPLOADS_DIR + subcarpeta);
-        Files.createDirectories(rutaDirectorio);
-        Path destino = rutaDirectorio.resolve(nombreFinal);
-        Files.copy(archivo.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
-
-        // Si existe carpeta ../../uploads/images en la raíz del proyecto, sincronizar copia
-        try {
-            Path rootUploads = Paths.get("../../uploads/images/" + subcarpeta);
-            if (Files.exists(Paths.get("../../uploads"))) {
-                Files.createDirectories(rootUploads);
-                Files.copy(destino, rootUploads.resolve(nombreFinal), StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (Exception ignored) {
-        }
-
-        return nombreFinal;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @GetMapping("/productos")
@@ -114,23 +92,27 @@ public class ProductoController {
                 producto.setCategoria(null);
             }
 
-            // Procesar Foto Principal
+            // Procesar Foto Principal en Cloudinary
             if (fotoPrincipal != null && !fotoPrincipal.isEmpty()) {
+                producto.getImagenes().stream()
+                        .filter(img -> Boolean.TRUE.equals(img.getEsPrincipal()))
+                        .forEach(img -> cloudinaryService.eliminarImagenPorUrl(img.getRutaImagen()));
                 producto.getImagenes().removeIf(img -> Boolean.TRUE.equals(img.getEsPrincipal()));
-                String nombreFoto = guardarArchivo(fotoPrincipal, tipoProducto);
+
+                String urlFoto = cloudinaryService.subirImagen(fotoPrincipal, tipoProducto);
                 ImagenProducto img = new ImagenProducto();
-                img.setRutaImagen(nombreFoto);
+                img.setRutaImagen(urlFoto);
                 img.setEsPrincipal(true);
                 producto.addImagen(img);
             }
 
-            // Procesar Fotos Adicionales
+            // Procesar Fotos Adicionales en Cloudinary
             if (fotosAdicionales != null) {
                 for (MultipartFile fotoAdicional : fotosAdicionales) {
                     if (fotoAdicional != null && !fotoAdicional.isEmpty()) {
-                        String nombreFoto = guardarArchivo(fotoAdicional, tipoProducto);
+                        String urlFoto = cloudinaryService.subirImagen(fotoAdicional, tipoProducto);
                         ImagenProducto img = new ImagenProducto();
-                        img.setRutaImagen(nombreFoto);
+                        img.setRutaImagen(urlFoto);
                         img.setEsPrincipal(false);
                         producto.addImagen(img);
                     }
@@ -146,7 +128,17 @@ public class ProductoController {
                 List<Map<String, Object>> listaVar = objectMapper.readValue(
                         variantesJson, new TypeReference<List<Map<String, Object>>>() {}
                 );
+
+                // Recopilar URLs previas de variantes para borrar en Cloudinary las que hayan sido eliminadas o reemplazadas
+                Set<String> urlsVariantesPrevias = new HashSet<>();
+                for (ProductoVariante pvAnterior : producto.getVariantes()) {
+                    if (pvAnterior.getRutaImagen() != null && !pvAnterior.getRutaImagen().isBlank()) {
+                        urlsVariantesPrevias.add(pvAnterior.getRutaImagen());
+                    }
+                }
+
                 producto.getVariantes().clear();
+                Set<String> urlsVariantesConservadas = new HashSet<>();
                 int sumaStock = 0;
                 for (int i = 0; i < listaVar.size(); i++) {
                     Map<String, Object> vMap = listaVar.get(i);
@@ -170,7 +162,11 @@ public class ProductoController {
 
                     if (fotosVariantes != null && i < fotosVariantes.length
                             && fotosVariantes[i] != null && !fotosVariantes[i].isEmpty()) {
-                        rutaImgVar = guardarArchivo(fotosVariantes[i], "var");
+                        rutaImgVar = cloudinaryService.subirImagen(fotosVariantes[i], "variantes");
+                    }
+
+                    if (rutaImgVar != null && !rutaImgVar.isBlank()) {
+                        urlsVariantesConservadas.add(rutaImgVar);
                     }
 
                     ProductoVariante pv = new ProductoVariante();
@@ -180,10 +176,26 @@ public class ProductoController {
                     pv.setPrecioAdicional(BigDecimal.ZERO);
                     producto.addVariante(pv);
                 }
+
+                for (String urlPrevia : urlsVariantesPrevias) {
+                    if (!urlsVariantesConservadas.contains(urlPrevia)) {
+                        cloudinaryService.eliminarImagenPorUrl(urlPrevia);
+                    }
+                }
+
                 if (!listaVar.isEmpty()) {
                     stockCalculado = sumaStock;
                 }
             } else {
+                // Si antes tenía múltiples variantes con fotos y ahora pasó a Estándar sin variantes
+                if (producto.getVariantes().size() > 1) {
+                    for (ProductoVariante pvAnterior : producto.getVariantes()) {
+                        if (pvAnterior.getRutaImagen() != null) {
+                            cloudinaryService.eliminarImagenPorUrl(pvAnterior.getRutaImagen());
+                        }
+                    }
+                    producto.getVariantes().clear();
+                }
                 // Asegurar variante Estándar sincronizada con el stock
                 if (producto.getVariantes().isEmpty()) {
                     ProductoVariante pv = new ProductoVariante();
@@ -208,8 +220,26 @@ public class ProductoController {
 
     @DeleteMapping("/productos/eliminar/{id}")
     public ResponseEntity<?> eliminarProducto(@PathVariable Long id) {
+        Producto prodPrevio = productoRepository.findById(id).orElse(null);
+        List<String> urlsABorrar = new ArrayList<>();
+        if (prodPrevio != null) {
+            if (prodPrevio.getImagenes() != null) {
+                prodPrevio.getImagenes().forEach(img -> {
+                    if (img.getRutaImagen() != null) urlsABorrar.add(img.getRutaImagen());
+                });
+            }
+            if (prodPrevio.getVariantes() != null) {
+                prodPrevio.getVariantes().forEach(pv -> {
+                    if (pv.getRutaImagen() != null) urlsABorrar.add(pv.getRutaImagen());
+                });
+            }
+        }
+
         try {
             productoRepository.deleteById(id);
+            productoRepository.flush();
+            // Solo si se eliminó definitivamente de la BD (sin historial de ventas), borramos sus fotos de Cloudinary
+            urlsABorrar.forEach(cloudinaryService::eliminarImagenPorUrl);
             return ResponseEntity.ok(Map.of("success", true, "mensaje", "Producto eliminado."));
         } catch (Exception e) {
             // Si tiene pedidos asociados en reserva_detalles, desactivar en lugar de fallar por FK
@@ -250,6 +280,9 @@ public class ProductoController {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "mensaje", "Producto no encontrado"));
             }
 
+            producto.getImagenes().stream()
+                    .filter(img -> img.getIdImagen().equals(idImagen))
+                    .forEach(img -> cloudinaryService.eliminarImagenPorUrl(img.getRutaImagen()));
             boolean eliminada = producto.getImagenes().removeIf(img -> img.getIdImagen().equals(idImagen));
 
             if (eliminada) {

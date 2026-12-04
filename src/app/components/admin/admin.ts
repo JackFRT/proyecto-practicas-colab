@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../services/theme';
+import { obtenerUrlImagen } from '../../globalconfig/api-config';
 
 @Component({
   selector: 'app-admin',
@@ -262,9 +263,13 @@ export class AdminPanel implements OnInit {
     this.accionPendiente = null;
   }
 
+  obtenerUrlImagen(ruta: string): string {
+    return obtenerUrlImagen(ruta, 'comprobantes', '/assets/images/museo/logo-cafe.png');
+  }
+
   verComprobante(archivo: string) {
     if (!archivo) return;
-    this.imagenSeleccionada = `https://backend-museo-production.up.railway.app/api/archivos/images/comprobantes/${archivo}`;
+    this.imagenSeleccionada = this.obtenerUrlImagen(archivo);
     this.modalImagenAbierto = true;
   }
 

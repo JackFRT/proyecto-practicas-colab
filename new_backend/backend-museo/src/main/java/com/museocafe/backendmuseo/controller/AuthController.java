@@ -54,7 +54,7 @@ public class AuthController {
         if (loginRequest.getWebsiteHp() != null && !loginRequest.getWebsiteHp().trim().isEmpty()) {
             return ResponseEntity.status(403).body(Map.of(
                     "success", false,
-                    "mensaje", "Solicitud bloqueada por el escudo anti-bots."
+                    "mensaje", "Solicitud bloqueada por el escudo."
             ));
         }
 
@@ -123,7 +123,7 @@ public class AuthController {
             // 1. Verificación Honeypot Anti-Bots
             String honeypot = payload.get("websiteHp");
             if (honeypot != null && !honeypot.trim().isEmpty()) {
-                return ResponseEntity.status(403).body(Map.of("success", false, "mensaje", "Registro bloqueado por protección anti-bots."));
+                return ResponseEntity.status(403).body(Map.of("success", false, "mensaje", "Registro bloqueado por protección."));
             }
 
             String email = sanitizarTexto(payload.get("email"));

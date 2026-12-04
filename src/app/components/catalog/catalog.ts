@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CartService } from '../../services/cart';
 import { ThemeService } from '../../services/theme';
+import { obtenerUrlImagen } from '../../globalconfig/api-config';
 
 @Component({
   selector: 'app-catalog',
@@ -234,16 +235,13 @@ export class Catalog implements OnInit {
     return producto.contiene_alcohol === true || producto.contieneAlcohol === true;
   }
 
-  getRutaImagen(nombreArchivo: any, carpetaHint?: string): string {
-    if (!nombreArchivo) return '/assets/images/museo/logo-cafe.png';
-    const str = typeof nombreArchivo === 'string'
-      ? nombreArchivo
-      : (nombreArchivo.ruta_imagen || nombreArchivo.rutaImagen || '');
-    if (!str) return '/assets/images/museo/logo-cafe.png';
-    if (str.startsWith('http') || str.startsWith('/assets')) return str;
-
+  obtenerUrlImagen(ruta: any, carpetaHint?: string): string {
     const carpeta = carpetaHint || (this.productoSeleccionado?.tipo || this.productoSeleccionado?.tipoProducto || this.tipoActual || 'cactus');
-    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpeta}/${str}`;
+    return obtenerUrlImagen(ruta, carpeta, '/assets/images/museo/logo-cafe.png');
+  }
+
+  getRutaImagen(nombreArchivo: any, carpetaHint?: string): string {
+    return this.obtenerUrlImagen(nombreArchivo, carpetaHint);
   }
 
   getRutaImagenProducto(producto: any): string {

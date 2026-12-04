@@ -36,6 +36,7 @@ public class LimpiezaAutomaticaService {
     private final PedidoRepository pedidoRepository;
     private final CuponRepository cuponRepository;
     private final UsuarioRepository usuarioRepository;
+    private final CloudinaryService cloudinaryService;
 
     private static final List<String> SUBCARPETAS_IMAGENES = Arrays.asList(
             "cactus", "cafe", "recuerdo", "productos", "producto", "var", "news", "comprobantes"
@@ -46,20 +47,23 @@ public class LimpiezaAutomaticaService {
             NoticiaRepository noticiaRepository,
             PedidoRepository pedidoRepository,
             CuponRepository cuponRepository,
-            UsuarioRepository usuarioRepository
+            UsuarioRepository usuarioRepository,
+            CloudinaryService cloudinaryService
     ) {
         this.productoRepository = productoRepository;
         this.noticiaRepository = noticiaRepository;
         this.pedidoRepository = pedidoRepository;
         this.cuponRepository = cuponRepository;
         this.usuarioRepository = usuarioRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     /**
      * Se ejecuta automáticamente cada 30 minutos (y 20 segundos después de iniciar el servidor):
      * 1. Marca como 'desatendida' las órdenes pendientes o en espera de recojo que superaron las 3 horas máximas.
      * 2. Limpia códigos de recuperación expirados y cupones de ruleta caducados (> 1 día).
-     * 3. Borra del disco las fotos/imágenes huérfanas que no están vinculadas a ningún registro y tienen más de 1 día (24 horas).
+     * 3. Elimina en Cloudinary los comprobantes de pago de pedidos cancelados para no acumular basura.
+     * 4. Borra del disco local (respaldo en ejecución local) las fotos huérfanas con más de 1 día (24 horas).
      */
     @Scheduled(fixedDelay = 1800000, initialDelay = 20000)
     @Transactional
@@ -67,16 +71,35 @@ public class LimpiezaAutomaticaService {
         try {
             marcarOrdenesDesatendidasPorTiempo();
             limpiarDatosTemporalesExpirados();
+            limpiarComprobantesDePedidosCancelados();
             eliminarImagenesHuerfanasMayoresAUnDia();
         } catch (Exception e) {
             System.out.println("Aviso en tarea de mantenimiento automático: " + e.getMessage());
         }
     }
 
+    private void limpiarComprobantesDePedidosCancelados() {
+        List<Pedido> pedidos = pedidoRepository.findAll();
+        int limpiados = 0;
+        for (Pedido ped : pedidos) {
+            if ("cancelado".equalsIgnoreCase(ped.getEstado())
+                    && ped.getComprobantePago() != null
+                    && !ped.getComprobantePago().isBlank()) {
+                cloudinaryService.eliminarImagenPorUrl(ped.getComprobantePago());
+                ped.setComprobantePago(null);
+                pedidoRepository.save(ped);
+                limpiados++;
+            }
+        }
+        if (limpiados > 0) {
+            System.out.println("🧹 [LIMPIEZA CLOUDINARY] Se eliminaron " + limpiados + " comprobante(s) de pedidos cancelados.");
+        }
+    }
+
     public void marcarOrdenesDesatendidasPorTiempo() {
         LocalDateTime limiteTresHoras = LocalDateTime.now().minusHours(3);
         List<Pedido> ordenesEnEspera = pedidoRepository.findByEstadoInOrderByFechaPedidoAsc(
-                Arrays.asList("pendiente", "esperando_recojo", "preparando", "listo")
+                Arrays.asList("pendiente", "aceptado", "esperando_recojo", "preparando", "listo")
         );
 
         for (Pedido p : ordenesEnEspera) {

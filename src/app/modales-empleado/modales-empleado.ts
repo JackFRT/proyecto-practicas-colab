@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { obtenerUrlImagen } from '../globalconfig/api-config';
 
 @Component({
   selector: 'app-modales-empleado',
@@ -97,20 +98,11 @@ export class ModalesEmpleadoComponent {
   submitForm(event: Event, accion: string) { this.guardar.emit({ accion, event }); }
   ejecutarAccion(accion: string, data: any) { this.accionEspecial.emit({ accion, data }); }
   
+  obtenerUrlImagen(ruta: any, tipo: string = ''): string {
+    return obtenerUrlImagen(ruta, tipo || 'cactus', '/assets/images/mascota_cactus/mascota.jpg');
+  }
+
   getRutaImagen(rutaBD: any, tipo: string = ''): string {
-    if (!rutaBD) return '/assets/images/mascota_cactus/mascota.jpg';
-    
-    let fileName = typeof rutaBD === 'string' ? rutaBD : String(rutaBD);
-    if (fileName.startsWith('http') || fileName.startsWith('assets/')) return fileName;
-
-    // Si la ruta ya incluye 'images/', la usamos directo con el backend
-    if (fileName.includes('images/')) {
-        return `https://backend-museo-production.up.railway.app/api/archivos/${fileName}`;
-    }
-
-    fileName = fileName.split('\\').pop()?.split('/').pop() || fileName;
-    const carpetaTipo = tipo ? tipo : 'cactus'; 
-    
-    return `https://backend-museo-production.up.railway.app/api/archivos/images/${carpetaTipo}/${fileName}`;
+    return this.obtenerUrlImagen(rutaBD, tipo);
   }
 }

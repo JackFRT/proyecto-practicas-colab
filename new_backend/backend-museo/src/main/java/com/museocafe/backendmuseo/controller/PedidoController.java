@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.museocafe.backendmuseo.model.*;
 import com.museocafe.backendmuseo.repository.*;
+import com.museocafe.backendmuseo.service.CloudinaryService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,10 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -30,19 +27,22 @@ public class PedidoController {
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
     private final CuponRepository cuponRepository;
+    private final CloudinaryService cloudinaryService;
 
     public PedidoController(
             PedidoRepository pedidoRepository,
             DetallePedidoRepository detallePedidoRepository,
             UsuarioRepository usuarioRepository,
             ProductoRepository productoRepository,
-            CuponRepository cuponRepository
+            CuponRepository cuponRepository,
+            CloudinaryService cloudinaryService
     ) {
         this.pedidoRepository = pedidoRepository;
         this.detallePedidoRepository = detallePedidoRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoRepository = productoRepository;
         this.cuponRepository = cuponRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     private Optional<Pedido> buscarPedidoPorIdOCodigo(String idOrCodigo) {
@@ -372,30 +372,7 @@ public class PedidoController {
 
     private String guardarComprobante(MultipartFile archivo, Long idUsuario) throws Exception {
         if (archivo == null || archivo.isEmpty()) return null;
-        String nombreArchivo = "yape_" + idUsuario + "_" + System.currentTimeMillis() + ".jpg";
-
-        Path dirUploads = Paths.get("uploads/images/comprobantes");
-        Files.createDirectories(dirUploads);
-        Path destino = dirUploads.resolve(nombreArchivo);
-        Files.copy(archivo.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
-
-        try {
-            if (Files.exists(Paths.get("../../uploads"))) {
-                Path rootUploads = Paths.get("../../uploads/images/comprobantes");
-                Files.createDirectories(rootUploads);
-                Files.copy(destino, rootUploads.resolve(nombreArchivo), StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (Exception ignored) {
-        }
-
-        try {
-            Path staticDir = Paths.get("src/main/resources/static/images/comprobantes");
-            Files.createDirectories(staticDir);
-            Files.copy(destino, staticDir.resolve(nombreArchivo), StandardCopyOption.REPLACE_EXISTING);
-        } catch (Exception ignored) {
-        }
-
-        return nombreArchivo;
+        return cloudinaryService.subirImagen(archivo, "comprobantes");
     }
 
     @PostMapping("/crear")
