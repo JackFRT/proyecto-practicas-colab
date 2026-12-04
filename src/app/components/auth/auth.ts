@@ -213,8 +213,8 @@ export class Auth implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.cargando = false;
-          this.mensajeError = "Error de servidor.";
-          this.mokaService.dispararEvento("Ay... no me pude conectar con la base de datos.", "barista_asustada.webp", true);
+          this.mensajeError = "Error.";
+          this.mokaService.dispararEvento("Ay... pasó algo, ¿Qué será?.", "barista_asustada.webp", true);
           this.cdr.detectChanges();
         }
       });
