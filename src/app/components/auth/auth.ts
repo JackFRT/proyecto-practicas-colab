@@ -213,7 +213,7 @@ export class Auth implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.cargando = false;
-          this.mensajeError = "Error.";
+          this.mensajeError = "Correo o contraseña incorrectos.";
           this.mokaService.dispararEvento("Ay... pasó algo, ¿Qué será?.", "barista_asustada.webp", true);
           this.cdr.detectChanges();
         }
